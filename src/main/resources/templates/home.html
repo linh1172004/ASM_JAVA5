@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: dynamic(~{::main})}">
+<body>
+<main>
+    <div class="container mt-3">
+
+        <div class="row g-2">
+            <div class="col-lg-2 d-none d-lg-block">
+                <div class="sidebar-menu shadow-sm bg-white rounded-3 py-2 h-100 d-flex flex-column justify-content-between">
+                    <a href="#phone-section" class="sidebar-item"><i class="fa-solid fa-mobile-screen"></i> Điện thoại</a>
+                    <a href="#laptop-section" class="sidebar-item fw-bold text-dark"><i class="fa-solid fa-laptop"></i> Laptop</a>
+                    <a href="#tablet-section" class="sidebar-item"><i class="fa-solid fa-tablet-screen-button"></i> Tablet</a>
+                    <a href="#watch-section" class="sidebar-item"><i class="fa-solid fa-clock"></i> Đồng hồ</a>
+                    <a href="#audio-section" class="sidebar-item"><i class="fa-solid fa-headphones"></i> Âm thanh</a>
+                    <a href="#smarthome-section" class="sidebar-item"><i class="fa-solid fa-house-signal"></i> Smart Home</a>
+                    <a href="#accessory-section" class="sidebar-item"><i class="fa-solid fa-charging-station"></i> Phụ kiện</a>
+                    <a href="#gaming-section" class="sidebar-item"><i class="fa-solid fa-gamepad"></i> Gaming Gear</a>
+                    <a href="#sim-section" class="sidebar-item"><i class="fa-solid fa-sim-card"></i> Sim & Thẻ</a>
+                    <a href="#flash-sale-section" class="sidebar-item text-danger fw-bold"><i class="fa-solid fa-percent"></i> Khuyến mãi</a>
+                </div>
+            </div>
+
+            <div class="col-lg-7 col-md-12">
+                <div class="d-flex flex-column gap-2 h-100">
+                    <div id="mainCarousel" class="carousel slide shadow-sm rounded-3 overflow-hidden flex-grow-1" data-bs-ride="carousel" data-bs-interval="3000">
+                        <div class="carousel-inner h-100">
+                            <div class="carousel-item active h-100">
+                                <img src="https://cdn.hoanghamobile.vn/i/home/Uploads/2026/01/16/s25-fe-new-year-1200x375-1501.png" class="d-block w-100 h-100" style="object-fit: cover;">
+                            </div>
+                            <div class="carousel-item h-100">
+                                <img src="https://cdn.hoanghamobile.vn/i/home/Uploads/2025/10/07/iphone-17-pre-oder-web.png" class="d-block w-100 h-100" style="object-fit: cover;">
+                            </div>
+                        </div>
+                        <button class="carousel-control-prev" type="button" data-bs-target="#mainCarousel" data-bs-slide="prev"><span class="carousel-control-prev-icon"></span></button>
+                        <button class="carousel-control-next" type="button" data-bs-target="#mainCarousel" data-bs-slide="next"><span class="carousel-control-next-icon"></span></button>
+                    </div>
+                    <div class="row g-2" style="height: 120px;">
+                        <div class="col-6 h-100"><img src="https://cdn.hoanghamobile.vn/i/home/Uploads/2025/12/31/tecno-spark-40-web.png" class="w-100 h-100 rounded-3 shadow-sm" style="object-fit: cover;"></div>
+                        <div class="col-6 h-100"><img src="https://cdn.hoanghamobile.vn/i/home/Uploads/2026/01/09/nubia-v80-max-web.png" class="w-100 h-100 rounded-3 shadow-sm" style="object-fit: cover;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-3 d-none d-lg-block">
+                <div class="d-flex flex-column gap-2 h-100">
+                    <img src="https://cdn.hoanghamobile.vn/i/home/Uploads/2026/01/22/huawei-freeclip-2.jpg" class="w-100 rounded-3 shadow-sm flex-fill" style="object-fit: cover;">
+                    <img src="https://cdn.hoanghamobile.vn/i/home/Uploads/2026/01/08/gt-6-milanese-01.jpg" class="w-100 rounded-3 shadow-sm flex-fill" style="object-fit: cover;">
+                    <img src="https://cdn.hoanghamobile.vn/i/home/Uploads/2026/01/15/note-15-series-cat.png" class="w-100 rounded-3 shadow-sm flex-fill" style="object-fit: cover;">
+                </div>
+            </div>
+        </div>
+
+        <div id="flash-sale-section" class="mt-4 rounded-3 p-3 shadow-sm position-relative overflow-hidden" style="background: linear-gradient(90deg, #fd475a 0%, #bf081f 100%);">
+            <i class="fa-solid fa-bolt position-absolute text-white opacity-25" style="font-size: 150px; right: -20px; top: -30px; transform: rotate(15deg);"></i>
+            <div class="d-flex justify-content-between align-items-center mb-3 position-relative" style="z-index: 2;">
+                <div class="d-flex align-items-center gap-3">
+                    <h3 class="fw-bold text-uppercase text-white fst-italic mb-0"><i class="fa-solid fa-bolt text-warning me-2"></i>FLASH SALE</h3>
+                    <div class="bg-black text-white fw-bold px-3 py-1 rounded-pill small border border-warning d-flex align-items-center gap-2">
+                        <span>Kết thúc:</span><span id="flash-sale-timer" class="text-warning fs-6 font-monospace">02:45:00</span>
+                    </div>
+                </div>
+            </div>
+            <div class="row g-2 position-relative" style="z-index: 2;">
+                <div th:each="p, stat : ${items}" th:if="${stat.index < 4}" class="col-6 col-md-3">
+                    <div class="product-card p-2 h-100 bg-white rounded shadow-sm border-0 position-relative">
+                        <div class="position-absolute top-0 end-0 bg-danger text-white px-2 py-1 small fw-bold" style="border-bottom-left-radius: 8px; z-index: 5;">-20%</div>
+                        <div class="product-img-container" style="height: 160px; display: flex; align-items: center; justify-content: center;">
+                            <a th:href="@{|/product/detail/${p.id}|}">
+                                <img th:src="${p.image}" class="product-img img-fluid" style="max-height: 100%; max-width: 100%;"
+                                     th:attr="data-id=${p.id}, data-name=${p.name}" onerror="this.src='https://placehold.co/300x300?text=No+Image'">
+                            </a>
+                        </div>
+                        <div class="p-2 text-center">
+                            <a th:href="@{|/product/detail/${p.id}|}" class="product-name fw-bold text-dark d-block text-truncate mb-1" th:text="${p.name}"></a>
+                            <div class="d-flex justify-content-center align-items-center gap-2">
+                                <small class="text-muted text-decoration-line-through">[[${#numbers.formatDecimal(p.price * 1.2, 0, 'COMMA', 0, 'POINT')}]] ₫</small>
+                                <span class="text-danger fw-bold fs-6">[[${#numbers.formatDecimal(p.price, 0, 'COMMA', 0, 'POINT')}]] ₫</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="phone-section" class="my-5">
+            <div class="d-flex justify-content-between align-items-center mb-3 border-bottom pb-2 border-primary border-2">
+                <h4 class="fw-bold text-uppercase m-0 text-primary"><i class="fa-solid fa-mobile-screen me-2"></i>ĐIỆN THOẠI NỔI BẬT</h4>
+            </div>
+            <div class="row g-3">
+                <div th:each="p : ${phones}" class="col-6 col-md-3 col-lg-2">
+                    <div class="product-card h-100 bg-white rounded shadow-sm border-0">
+                        <div class="product-img-container p-3 text-center">
+                            <a th:href="@{|/product/detail/${p.id}|}">
+                                <img th:src="${p.image}" class="product-img img-fluid" th:attr="data-id=${p.id}, data-name=${p.name}">
+                            </a>
+                        </div>
+                        <div class="p-3 pt-0 text-center">
+                            <a th:href="@{|/product/detail/${p.id}|}" class="product-name fw-bold text-dark text-decoration-none" th:text="${p.name}"></a>
+                            <div class="product-price text-danger fw-bold mt-1" th:text="${#numbers.formatDecimal(p.price, 0, 'COMMA', 0, 'POINT')} + ' ₫'"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="laptop-section" class="my-5">
+            <div class="d-flex justify-content-between align-items-center mb-3 border-bottom pb-2 border-danger border-2">
+                <h4 class="fw-bold text-uppercase m-0 text-danger"><i class="fa-solid fa-laptop me-2"></i>LAPTOP BÁN CHẠY</h4>
+            </div>
+            <div class="row g-3">
+                <div th:each="p : ${laptops}" class="col-6 col-md-3 col-lg-2">
+                    <div class="product-card h-100 bg-white rounded shadow-sm border-0">
+                        <div class="product-img-container p-3 text-center">
+                            <a th:href="@{|/product/detail/${p.id}|}">
+                                <img th:src="${p.image}" class="product-img img-fluid" th:attr="data-id=${p.id}, data-name=${p.name}">
+                            </a>
+                        </div>
+                        <div class="p-3 pt-0 text-center">
+                            <a th:href="@{|/product/detail/${p.id}|}" class="product-name fw-bold text-dark text-decoration-none" th:text="${p.name}"></a>
+                            <div class="product-price text-danger fw-bold mt-1" th:text="${#numbers.formatDecimal(p.price, 0, 'COMMA', 0, 'POINT')} + ' ₫'"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="my-5">
+            <div class="row">
+                <div class="col-md-6" id="tablet-section">
+                    <h5 class="fw-bold border-bottom pb-2 mb-3 text-uppercase"><i class="fa-solid fa-tablet-screen-button me-2"></i>Máy tính bảng</h5>
+                    <div class="row g-2">
+                        <div th:each="p : ${tablets}" class="col-6 col-md-4">
+                            <div class="product-card h-100 p-2 text-center bg-white rounded shadow-sm">
+                                <div class="product-img-container" style="height: 120px;">
+                                    <a th:href="@{|/product/detail/${p.id}|}">
+                                        <img th:src="${p.image}" class="product-img img-fluid" style="max-height: 100%;" th:attr="data-id=${p.id}, data-name=${p.name}">
+                                    </a>
+                                </div>
+                                <a th:href="@{|/product/detail/${p.id}|}" class="product-name small" th:text="${p.name}"></a>
+                                <div class="text-danger fw-bold small" th:text="${#numbers.formatDecimal(p.price, 0, 'COMMA', 0, 'POINT')} + ' ₫'"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6" id="watch-section">
+                    <h5 class="fw-bold border-bottom pb-2 mb-3 text-uppercase"><i class="fa-solid fa-clock me-2"></i>Đồng hồ thông minh</h5>
+                    <div class="row g-2">
+                        <div th:each="p : ${watches}" class="col-6 col-md-4">
+                            <div class="product-card h-100 p-2 text-center bg-white rounded shadow-sm">
+                                <div class="product-img-container" style="height: 120px;">
+                                    <a th:href="@{|/product/detail/${p.id}|}">
+                                        <img th:src="${p.image}" class="product-img img-fluid" style="max-height: 100%;" th:attr="data-id=${p.id}, data-name=${p.name}">
+                                    </a>
+                                </div>
+                                <a th:href="@{|/product/detail/${p.id}|}" class="product-name small" th:text="${p.name}"></a>
+                                <div class="text-danger fw-bold small" th:text="${#numbers.formatDecimal(p.price, 0, 'COMMA', 0, 'POINT')} + ' ₫'"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="audio-section" class="my-5">
+            <div class="d-flex justify-content-between align-items-center mb-3 border-bottom pb-2 border-success border-2">
+                <h4 class="fw-bold text-uppercase m-0 text-success"><i class="fa-solid fa-headphones me-2"></i>Âm thanh chính hãng</h4>
+            </div>
+            <div class="row g-3">
+                <div th:each="p : ${audios}" class="col-6 col-md-3 col-lg-2">
+                    <div class="product-card h-100 bg-white rounded shadow-sm border-0">
+                        <div class="product-img-container p-3 text-center">
+                            <a th:href="@{|/product/detail/${p.id}|}">
+                                <img th:src="${p.image}" class="product-img img-fluid" th:attr="data-id=${p.id}, data-name=${p.name}">
+                            </a>
+                        </div>
+                        <div class="p-3 pt-0 text-center">
+                            <a th:href="@{|/product/detail/${p.id}|}" class="product-name fw-bold" th:text="${p.name}"></a>
+                            <div class="product-price text-danger fw-bold mt-1" th:text="${#numbers.formatDecimal(p.price, 0, 'COMMA', 0, 'POINT')} + ' ₫'"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="my-5">
+            <div class="row">
+                <div class="col-md-6" id="smarthome-section">
+                    <h5 class="fw-bold border-bottom pb-2 mb-3 text-uppercase"><i class="fa-solid fa-house-signal me-2"></i>Smart Home</h5>
+                    <div class="row g-2">
+                        <div th:each="p : ${smarthomes}" class="col-6 col-md-4">
+                            <div class="product-card h-100 bg-white rounded shadow-sm p-2 text-center">
+                                <div class="product-img-container" style="height: 120px;">
+                                    <a th:href="@{|/product/detail/${p.id}|}">
+                                        <img th:src="${p.image}" class="product-img img-fluid" th:attr="data-id=${p.id}, data-name=${p.name}">
+                                    </a>
+                                </div>
+                                <a th:href="@{|/product/detail/${p.id}|}" class="product-name small fw-bold" th:text="${p.name}"></a>
+                                <div class="text-danger fw-bold" th:text="${#numbers.formatDecimal(p.price, 0, 'COMMA', 0, 'POINT')} + ' ₫'"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6" id="accessory-section">
+                    <h5 class="fw-bold border-bottom pb-2 mb-3 text-uppercase"><i class="fa-solid fa-charging-station me-2"></i>Phụ kiện</h5>
+                    <div class="row g-2">
+                        <div th:each="p : ${accessories}" class="col-6 col-md-4">
+                            <div class="product-card h-100 bg-white rounded shadow-sm p-2 text-center">
+                                <div class="product-img-container" style="height: 120px;">
+                                    <a th:href="@{|/product/detail/${p.id}|}">
+                                        <img th:src="${p.image}" class="product-img img-fluid" th:attr="data-id=${p.id}, data-name=${p.name}">
+                                    </a>
+                                </div>
+                                <a th:href="@{|/product/detail/${p.id}|}" class="product-name small fw-bold" th:text="${p.name}"></a>
+                                <div class="text-danger fw-bold" th:text="${#numbers.formatDecimal(p.price, 0, 'COMMA', 0, 'POINT')} + ' ₫'"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="my-5">
+            <div class="row">
+                <div class="col-md-6" id="gaming-section">
+                    <h5 class="fw-bold border-bottom pb-2 mb-3 text-uppercase text-danger"><i class="fa-solid fa-gamepad me-2"></i>Gaming Gear</h5>
+                    <div class="row g-2">
+                        <div th:each="p : ${gaming}" class="col-6 col-md-4">
+                            <div class="product-card h-100 bg-white border-0 shadow-sm p-2 text-center">
+                                <div class="product-img-container" style="height: 120px;">
+                                    <a th:href="@{|/product/detail/${p.id}|}">
+                                        <img th:src="${p.image}" class="product-img img-fluid" th:attr="data-id=${p.id}, data-name=${p.name}">
+                                    </a>
+                                </div>
+                                <a th:href="@{|/product/detail/${p.id}|}" class="product-name small fw-bold" th:text="${p.name}"></a>
+                                <div class="text-danger fw-bold" th:text="${#numbers.formatDecimal(p.price, 0, 'COMMA', 0, 'POINT')} + ' ₫'"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6" id="sim-section">
+                    <h5 class="fw-bold border-bottom pb-2 mb-3 text-uppercase text-primary"><i class="fa-solid fa-sim-card me-2"></i>Sim & Thẻ</h5>
+                    <div class="row g-2">
+                        <div th:each="p : ${sims}" class="col-6 col-md-4">
+                            <div class="product-card h-100 bg-white border-0 shadow-sm p-2 text-center">
+                                <div class="product-img-container" style="height: 120px;">
+                                    <a th:href="@{|/product/detail/${p.id}|}">
+                                        <img th:src="${p.image}" class="product-img img-fluid" th:attr="data-id=${p.id}, data-name=${p.name}">
+                                    </a>
+                                </div>
+                                <a th:href="@{|/product/detail/${p.id}|}" class="product-name small fw-bold" th:text="${p.name}"></a>
+                                <div class="text-danger fw-bold" th:text="${#numbers.formatDecimal(p.price, 0, 'COMMA', 0, 'POINT')} + ' ₫'"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            let duration = 2 * 60 * 60 + 45 * 60;
+            let timerElement = document.getElementById("flash-sale-timer");
+            setInterval(function() {
+                let h = Math.floor(duration / 3600);
+                let m = Math.floor((duration % 3600) / 60);
+                let s = duration % 60;
+                timerElement.innerText = `${h < 10 ? '0'+h : h} : ${m < 10 ? '0'+m : m} : ${s < 10 ? '0'+s : s}`;
+                duration = duration > 0 ? duration - 1 : 2 * 60 * 60 + 45 * 60;
+            }, 1000);
+        });
+    </script>
+</main>
+</body>
+</html>

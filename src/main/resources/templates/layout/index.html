@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:fragment="dynamic(view)">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PolyShop - Công nghệ đỉnh cao</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
+
+    <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+
+    <style>
+        :root { --primary-color: #00483d; --accent-color: #fd475a; }
+        body { background-color: #f4f6f8; font-family: 'Segoe UI', sans-serif; position: relative; }
+
+        /* Hiệu ứng Header */
+        .top-header { background: var(--primary-color); color: white; font-size: 12px; padding: 5px 0; }
+        .main-header { background: #fff; padding: 15px 0; position: sticky; top: 0; z-index: 1000; box-shadow: 0 4px 20px rgba(0,0,0,0.05); }
+
+        /* Search Box */
+        .search-input { border-radius: 50px; background: #f0f2f5; border: 1px solid transparent; padding: 10px 20px; width: 100%; transition: 0.3s; }
+        .search-input:focus { background: #fff; border-color: var(--primary-color); box-shadow: 0 0 0 4px rgba(0, 72, 61, 0.1); outline: none; }
+
+        /* Icon Giỏ hàng & User */
+        .header-icon-box { width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; background: #f8f9fa; border-radius: 50%; color: #333; transition: 0.3s; position: relative; }
+        .header-icon-box:hover { background: var(--primary-color); color: #fff; transform: translateY(-3px); }
+        .cart-badge { position: absolute; top: -5px; right: -5px; background: var(--accent-color); color: white; font-size: 10px; font-weight: bold; padding: 3px 6px; border-radius: 10px; border: 2px solid #fff; }
+
+        /* Footer */
+        footer { background: #fff; border-top: 3px solid var(--primary-color); padding-top: 40px; margin-top: 50px; }
+
+        /* Chatbot Widget */
+        .chat-widget-btn { position: fixed; bottom: 30px; right: 30px; width: 60px; height: 60px; background: var(--primary-color); color: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 28px; box-shadow: 0 4px 15px rgba(0,72,61,0.4); cursor: pointer; z-index: 9999; transition: 0.3s; }
+        .chat-widget-btn:hover { transform: scale(1.1); }
+
+        /* Pháo hoa */
+        #fireworks-canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 99999; pointer-events: none; }
+    </style>
+</head>
+<body>
+
+<canvas id="fireworks-canvas"></canvas>
+
+<div class="top-header text-center">
+    <span><i class="fa-solid fa-gift me-1"></i> Lì xì đầu năm - Giảm ngay 500K cho đơn hàng từ 10tr</span>
+</div>
+
+<header class="main-header">
+    <div class="container d-flex align-items-center justify-content-between gap-4">
+        <a href="/" class="text-decoration-none d-flex align-items-center gap-2">
+            <div class="bg-success text-white rounded-3 p-2 shadow-sm d-flex align-items-center justify-content-center" style="width: 45px; height: 45px;">
+                <i class="fa-solid fa-bolt fs-4"></i>
+            </div>
+            <div class="d-flex flex-column" style="line-height: 1.1;">
+                <span class="fw-bold text-dark text-uppercase fs-4" style="letter-spacing: 1px;">POLY<span style="color: var(--primary-color)">SHOP</span></span>
+                <small class="text-secondary" style="font-size: 11px;">UY TÍN LÀ VÀNG</small>
+            </div>
+        </a>
+
+        <div class="flex-grow-1 d-none d-md-block" style="max-width: 500px;">
+            <form action="/product/search" method="get" class="position-relative">
+                <input type="text" name="keywords" class="search-input" placeholder="Tìm kiếm sản phẩm (iPhone 15, Laptop...)" th:value="${keywords}">
+                <button type="submit" class="btn position-absolute top-50 end-0 translate-middle-y me-2 text-muted border-0 bg-transparent"><i class="fa-solid fa-magnifying-glass"></i></button>
+            </form>
+        </div>
+
+        <div class="d-flex align-items-center gap-3">
+            <a href="/cart/view" class="header-icon-box text-decoration-none" title="Giỏ hàng">
+                <i class="fa-solid fa-cart-shopping fs-5"></i>
+                <span id="cart-count" class="cart-badge" th:text="${cartCount != null ? cartCount : 0}">0</span>
+            </a>
+
+            <div sec:authorize="!isAuthenticated()">
+                <a href="/login" class="btn btn-outline-success rounded-pill fw-bold px-4">Đăng nhập</a>
+            </div>
+
+            <div sec:authorize="isAuthenticated()" class="dropdown">
+                <a href="#" class="d-flex align-items-center gap-2 text-decoration-none dropdown-toggle text-dark" data-bs-toggle="dropdown">
+                    <img th:src="${myUser != null && myUser.photo != '' ? myUser.photo : 'https://cdn-icons-png.flaticon.com/512/3135/3135715.png'}"
+                         class="rounded-circle border" width="40" height="40" style="object-fit: cover;">
+                    <div class="d-none d-lg-block">
+                        <small class="d-block text-muted" style="font-size: 10px;">Xin chào,</small>
+                        <span class="fw-bold small" th:text="${myUser != null ? myUser.fullname : #authentication.name}">User</span>
+                    </div>
+                </a>
+                <ul class="dropdown-menu dropdown-menu-end border-0 shadow-lg mt-3 p-2 rounded-3 animate__animated animate__fadeIn">
+                    <li><a class="dropdown-item rounded-2" href="/account/profile"><i class="fa-solid fa-user me-2 text-primary"></i>Tài khoản</a></li>
+                    <li><a class="dropdown-item rounded-2" href="/order/list"><i class="fa-solid fa-box me-2 text-success"></i>Đơn mua</a></li>
+                    <li sec:authorize="hasRole('ADMIN')"><hr class="dropdown-divider"></li>
+                    <li sec:authorize="hasRole('ADMIN')"><a class="dropdown-item rounded-2 fw-bold text-danger" href="/admin"><i class="fa-solid fa-gauge me-2"></i>Trang quản trị</a></li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li><a class="dropdown-item rounded-2" href="/logout"><i class="fa-solid fa-right-from-bracket me-2 text-muted"></i>Đăng xuất</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</header>
+
+<div th:replace="${view}"></div>
+
+<div class="chat-widget-btn" onclick="alert('Tính năng AI Chatbot đang được bảo trì để nâng cấp!')">
+    <i class="fa-brands fa-rocketchat"></i>
+</div>
+
+<footer>
+    <div class="container pb-4">
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <h5 class="fw-bold text-success mb-3">POLYSHOP VIETNAM</h5>
+                <p class="text-muted small lh-lg">Hệ thống bán lẻ điện thoại, máy tính bảng, laptop, phụ kiện chính hãng. Tiên phong về giá và dịch vụ hậu mãi.</p>
+                <div class="d-flex gap-2 mt-3">
+                    <a href="#" class="btn btn-light rounded-circle shadow-sm"><i class="fa-brands fa-facebook-f text-primary"></i></a>
+                    <a href="#" class="btn btn-light rounded-circle shadow-sm"><i class="fa-brands fa-youtube text-danger"></i></a>
+                    <a href="#" class="btn btn-light rounded-circle shadow-sm"><i class="fa-brands fa-tiktok text-dark"></i></a>
+                </div>
+            </div>
+            <div class="col-lg-2 col-6">
+                <h6 class="fw-bold mb-3">Về chúng tôi</h6>
+                <ul class="list-unstyled text-muted small lh-lg">
+                    <li><a href="#" class="text-decoration-none text-muted">Giới thiệu</a></li>
+                    <li><a href="#" class="text-decoration-none text-muted">Tuyển dụng</a></li>
+                    <li><a href="#" class="text-decoration-none text-muted">Góp ý, khiếu nại</a></li>
+                </ul>
+            </div>
+            <div class="col-lg-2 col-6">
+                <h6 class="fw-bold mb-3">Chính sách</h6>
+                <ul class="list-unstyled text-muted small lh-lg">
+                    <li><a href="#" class="text-decoration-none text-muted">Bảo hành</a></li>
+                    <li><a href="#" class="text-decoration-none text-muted">Thanh toán</a></li>
+                    <li><a href="#" class="text-decoration-none text-muted">Giao hàng</a></li>
+                </ul>
+            </div>
+            <div class="col-lg-4">
+                <h6 class="fw-bold mb-3">Tổng đài hỗ trợ (Miễn phí)</h6>
+                <div class="d-flex align-items-center gap-3 mb-2">
+                    <div class="bg-success text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 35px; height: 35px;"><i class="fa-solid fa-phone"></i></div>
+                    <div>
+                        <small class="d-block text-muted">Mua hàng (8:00 - 21:30)</small>
+                        <strong class="text-success fs-5">1800.2097</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="bg-light py-3 text-center border-top">
+        <small class="text-muted">&copy; 2026 PolyShop - All rights reserved.</small>
+    </div>
+</footer>
+
+<script>
+    // (Bạn có thể giữ nguyên đoạn JS pháo hoa ở đây như file cũ)
+</script>
+</body>
+</html>

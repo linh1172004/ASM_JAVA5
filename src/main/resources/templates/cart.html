@@ -1,0 +1,128 @@
+    <!DOCTYPE html>
+    <html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: dynamic(~{::main})}">
+    <body>
+    <main class="container my-5 animate__animated animate__fadeIn">
+        <h2 class="text-center text-uppercase fw-bold mb-4">Giỏ hàng của bạn</h2>
+
+        <div th:if="${cart == null or cart.empty}" class="text-center alert alert-info py-5">
+            <i class="fa-solid fa-cart-arrow-down fs-1 mb-3"></i><br>Giỏ hàng đang trống!
+        </div>
+
+        <div th:if="${cart != null and !cart.empty}" class="row">
+            <div class="col-md-8">
+                <div class="card shadow-sm border-0">
+                    <div class="card-body p-0">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="bg-light">
+                            <tr>
+                                <th class="ps-4">Sản phẩm</th>
+                                <th>Giá</th>
+                                <th>Số lượng</th>
+                                <th>Thành tiền</th>
+                                <th>Xóa</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="item : ${cart}" th:id="'row-' + ${item.id}">
+                                <td class="ps-4">
+                                    <div class="d-flex align-items-center gap-3">
+                                        <img th:src="${item.image}" width="60" class="rounded border">
+                                        <span th:text="${item.name}" class="fw-bold text-dark"></span>
+                                    </div>
+                                </td>
+                                <td class="text-secondary" th:text="${#numbers.formatDecimal(item.price, 0, 'COMMA', 0, 'POINT')} + ' ₫'"></td>
+
+                                <td>
+                                    <input type="number" th:value="${item.qty}" min="1"
+                                           class="form-control text-center cart-qty-input fw-bold border-secondary"
+                                           style="width: 70px"
+                                           th:attr="data-id=${item.id}, data-price=${item.price}">
+                                </td>
+
+                                <td class="fw-bold text-danger subtotal" th:text="${#numbers.formatDecimal(item.price * item.qty, 0, 'COMMA', 0, 'POINT')} + ' ₫'"></td>
+
+                                <td>
+                                    <button type="button" class="btn btn-sm text-danger" th:onclick="'removeItem(' + ${item.id} + ')'">
+                                        <i class="fa-solid fa-trash-can fa-lg"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card shadow-sm border-0 bg-light">
+                    <div class="card-body">
+                        <h5 class="fw-bold mb-3">Thanh toán</h5>
+                        <div class="d-flex justify-content-between mb-4">
+                            <span class="fs-5 fw-bold">Tổng cộng:</span>
+                            <span class="fs-4 fw-bold text-danger" id="final-total"
+                                  th:text="${#numbers.formatDecimal(amount, 0, 'COMMA', 0, 'POINT')} + ' ₫'"></span>
+                        </div>
+                        <a href="/order/checkout" class="btn btn-primary w-100 py-2 fw-bold text-uppercase rounded-pill shadow-sm">Tiến hành đặt hàng</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <script>
+            function formatCurrency(number) {
+                return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(number);
+            }
+
+            // Hàm xóa (được gọi từ onclick)
+            function removeItem(id) {
+                if(confirm("Xóa sản phẩm này?")) {
+                    $.ajax({
+                        url: '/api/cart/remove/' + id,
+                        success: function(total) {
+                            $("#row-" + id).fadeOut(300, function() { $(this).remove(); });
+                            $("#final-total").text(formatCurrency(total));
+
+                            // Cập nhật số trên icon giỏ hàng
+                            let badge = $("#cart-count");
+                            let count = parseInt(badge.text());
+                            if(count > 0) badge.text(count - 1);
+                        }
+                    });
+                }
+            }
+
+            // Logic cập nhật số lượng
+            $(document).ready(function() {
+                // Dùng sự kiện 'change' và 'input' để bắt cả khi gõ và khi bấm nút lên xuống
+                $(".cart-qty-input").on("change input", function() {
+                    let input = $(this);
+                    let id = input.data("id");
+                    let price = input.data("price");
+                    let qty = input.val();
+
+                    // Nếu đang gõ dở hoặc xóa trắng thì chưa gọi server
+                    if(!qty || qty < 1) return;
+
+                    // Gọi Server cập nhật
+                    $.ajax({
+                        url: `/api/cart/update/${id}/${qty}`,
+                        success: function(response) {
+                            // Nếu server sửa lại số lượng (do hết hàng), cập nhật lại ô input
+                            if(input.val() != response.qty) {
+                                input.val(response.qty);
+                            }
+
+                            // Cập nhật thành tiền dòng đó
+                            let rowTotal = price * response.qty;
+                            input.closest("tr").find(".subtotal").text(formatCurrency(rowTotal));
+
+                            // Cập nhật tổng tiền cả giỏ
+                            $("#final-total").text(formatCurrency(response.totalAmount));
+                        }
+                    });
+                });
+            });
+        </script>
+    </main>
+    </body>
+    </html>

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: dynamic(~{::main})}">
+<body>
+<main class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card border-0 shadow-lg rounded-4 overflow-hidden animate__animated animate__zoomIn">
+                <div class="py-5 text-center" style="background: linear-gradient(135deg, #00483d 0%, #00cba9 100%);">
+                    <div class="mb-4">
+                        <i class="fa-solid fa-circle-check text-white animate__animated animate__bounceIn" style="font-size: 100px;"></i>
+                    </div>
+                    <h2 class="text-white fw-bold mb-0">ĐẶT HÀNG THÀNH CÔNG!</h2>
+                </div>
+
+                <div class="card-body p-4 p-lg-5 text-center">
+                    <h5 class="fw-bold text-dark mb-3">Cảm ơn bạn đã tin tưởng PolyShop!</h5>
+                    <p class="text-muted mb-4">
+                        Đơn hàng của bạn đã được hệ thống tiếp nhận và đang trong quá trình xử lý.
+                        Chúng tôi sẽ liên hệ xác nhận trong thời gian sớm nhất.
+                    </p>
+
+                    <div class="bg-light rounded-3 p-3 mb-4 border d-inline-block px-4">
+                        <span class="text-secondary small text-uppercase fw-bold d-block mb-1">Mã đơn hàng của bạn</span>
+                        <h4 class="text-primary fw-bold mb-0">#[[${orderId != null ? orderId : '12345'}]]</h4>
+                    </div>
+
+                    <div class="alert alert-warning border-0 bg-warning bg-opacity-10 rounded-4 p-3 mb-4 text-start">
+                        <div class="d-flex gap-3">
+                            <i class="fa-solid fa-truck-fast text-warning fs-4"></i>
+                            <div>
+                                <strong class="d-block text-dark">Thời gian nhận hàng dự kiến:</strong>
+                                <span class="small text-secondary">Từ 2 - 3 ngày làm việc (không tính Chủ Nhật).</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row g-3">
+                        <div class="col-sm-6">
+                            <a href="/order/list" class="btn btn-outline-dark btn-lg w-100 rounded-pill fs-6 fw-bold transition-all shadow-sm">
+                                <i class="fa-solid fa-file-invoice me-2"></i>XEM ĐƠN HÀNG
+                            </a>
+                        </div>
+                        <div class="col-sm-6">
+                            <a href="/" class="btn btn-success btn-lg w-100 rounded-pill fs-6 fw-bold transition-all shadow" style="background: #00483d; border: none;">
+                                TIẾP TỤC MUA SẮM <i class="fa-solid fa-chevron-right ms-2"></i>
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="mt-5 border-top pt-4">
+                        <p class="small text-muted mb-0">Bạn cần hỗ trợ gấp? Gọi ngay <span class="text-danger fw-bold">1900 1234</span></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<style>
+    /* Hiệu ứng hover cho nút */
+    .transition-all { transition: 0.3s ease; }
+    .transition-all:hover { transform: translateY(-3px); box-shadow: 0 10px 20px rgba(0,0,0,0.1) !important; }
+
+    /* Làm icon check sáng lên */
+    .fa-circle-check {
+        filter: drop-shadow(0 0 15px rgba(255,255,255,0.5));
+    }
+</style>
+</body>
+</html>

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8" />
+    <title>Tham gia cộng đồng PolyShop</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" />
+    <style>
+        body {
+            background: linear-gradient(135deg, #00483d 0%, #00cba9 100%);
+            height: 100vh; display: flex; align-items: center; justify-content: center;
+            overflow: hidden; position: relative; font-family: 'Segoe UI', sans-serif;
+        }
+
+        /* Khối phát sáng nghệ thuật bên dưới lớp kính */
+        .bg-glow { position: absolute; border-radius: 50%; filter: blur(100px); z-index: 1; opacity: 0.6; }
+        .g-1 { width: 500px; height: 500px; background: #00ffcc; top: -15%; right: -10%; }
+        .g-2 { width: 400px; height: 400px; background: #ffeb3b; bottom: -10%; left: -5%; }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.2); backdrop-filter: blur(25px);
+            border: 1px solid rgba(255, 255, 255, 0.3); border-radius: 35px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.15); width: 480px; padding: 40px;
+            position: relative; z-index: 10; color: #fff;
+        }
+
+        /* Định dạng Input hiện đại */
+        .input-group-text { background: #fff; border: none; color: #00483d; border-radius: 15px 0 0 15px; width: 45px; justify-content: center; }
+        .form-control { background: #fff; border: none; color: #333; padding: 12px; border-radius: 0 15px 15px 0; font-weight: 500; }
+        .form-control:focus { box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.2); background: #fff; }
+
+        /* Nút đăng ký vàng rực rỡ */
+        .btn-register {
+            background: linear-gradient(90deg, #ffeb3b, #fdd835); border: none; color: #00483d;
+            padding: 14px; font-weight: 800; border-radius: 15px; transition: 0.3s;
+            text-transform: uppercase; letter-spacing: 1px; width: 100%; margin-top: 10px;
+        }
+        .btn-register:hover { transform: translateY(-3px); box-shadow: 0 10px 25px rgba(255,235,59,0.4); background: #fff; }
+
+        .brand-logo {
+            width: 70px; height: 70px; background: #fff; border-radius: 20px;
+            display: inline-flex; align-items: center; justify-content: center;
+            margin-bottom: 20px; box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+        .text-white-50 { color: rgba(255, 255, 255, 0.8) !important; }
+    </style>
+</head>
+<body>
+<div class="bg-glow g-1 animate__animated animate__pulse animate__infinite"></div>
+<div class="bg-glow g-2 animate__animated animate__pulse animate__infinite animate__slow"></div>
+
+<div class="glass-card animate__animated animate__fadeInUp">
+    <div class="text-center">
+        <div class="brand-logo">
+            <i class="fa-solid fa-user-plus fs-2 text-success"></i>
+        </div>
+        <h2 class="fw-bold text-uppercase mb-1" style="letter-spacing: 1.5px;">Poly<span style="color: #ffeb3b;">Shop</span></h2>
+        <p class="text-white small fw-bold mb-4 opacity-75">TẠO TÀI KHOẢN MỚI</p>
+    </div>
+
+    <div th:if="${error}" class="alert alert-danger border-0 bg-danger text-white small py-2 text-center animate__animated animate__shakeX">
+        <i class="fa-solid fa-triangle-exclamation me-1"></i> [[${error}]]
+    </div>
+
+    <form th:action="@{/register}" method="post" th:object="${account}">
+        <div class="input-group mb-3 shadow-sm">
+            <span class="input-group-text"><i class="fa-solid fa-id-badge"></i></span>
+            <input type="text" th:field="*{username}" class="form-control" placeholder="Tên đăng nhập" required>
+        </div>
+
+        <div class="input-group mb-3 shadow-sm">
+            <span class="input-group-text"><i class="fa-solid fa-lock"></i></span>
+            <input type="password" th:field="*{password}" class="form-control" placeholder="Mật khẩu bảo mật" required>
+        </div>
+
+        <div class="input-group mb-3 shadow-sm">
+            <span class="input-group-text"><i class="fa-solid fa-signature"></i></span>
+            <input type="text" th:field="*{fullname}" class="form-control" placeholder="Họ và tên đầy đủ" required>
+        </div>
+
+        <div class="input-group mb-4 shadow-sm">
+            <span class="input-group-text"><i class="fa-solid fa-envelope"></i></span>
+            <input type="email" th:field="*{email}" class="form-control" placeholder="Địa chỉ Email" required>
+        </div>
+
+        <button type="submit" class="btn btn-register shadow-sm">Đăng ký ngay <i class="fa-solid fa-paper-plane ms-2"></i></button>
+
+        <hr class="my-4 opacity-25">
+
+        <div class="text-center">
+            <p class="small text-white-50 mb-2">Đã có tài khoản PolyShop?</p>
+            <a href="/login" class="text-white fw-bold text-decoration-none border-bottom border-2 border-warning pb-1">
+                Đăng nhập tại đây
+            </a>
+        </div>
+
+        <div class="text-center mt-4">
+            <a href="/" class="text-white-50 small text-decoration-none">
+                <i class="fa-solid fa-house-chimney me-1"></i> Về trang chủ
+            </a>
+        </div>
+    </form>
+</div>
+</body>
+</html>

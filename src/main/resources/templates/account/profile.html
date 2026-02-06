@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: dynamic(~{::main})}">
+<body>
+<main class="container my-5 animate__animated animate__fadeIn">
+    <div class="row justify-content-center">
+        <div class="col-md-10">
+            <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+                <div class="row g-0">
+                    <div class="col-md-4 text-center p-5 text-white" style="background: linear-gradient(135deg, #0f172a, #1e293b);">
+                        <div class="position-relative d-inline-block mx-auto mb-4 avatar-box">
+                            <img id="avatar-preview" th:src="${user.photo != null && user.photo != '' ? user.photo : 'https://cdn-icons-png.flaticon.com/512/3135/3135715.png'}"
+                                 class="rounded-circle border border-4 border-success shadow-lg" width="160" height="160" style="object-fit: cover; transition: 0.4s;">
+                        </div>
+                        <h4 class="fw-bold mb-1">[[${user.fullname}]]</h4>
+                        <p class="text-success small fw-bold">[[${user.admin ? 'Administrator' : 'Customer'}]]</p>
+                        <hr class="opacity-25 my-4">
+                        <div class="text-start small px-3">
+                            <p class="mb-2"><i class="fa-solid fa-user me-2"></i> ID: [[${user.username}]]</p>
+                            <p class="mb-0"><i class="fa-solid fa-envelope me-2"></i> [[${user.email}]]</p>
+                        </div>
+                    </div>
+
+                    <div class="col-md-8 p-5 bg-white">
+                        <h4 class="fw-bold text-dark mb-4 border-bottom pb-3"><i class="fa-solid fa-user-pen me-2 text-success"></i>CẬP NHẬT THÔNG TIN</h4>
+
+                        <div th:if="${message}" class="alert alert-success border-0 shadow-sm mb-4">[[${message}]]</div>
+
+                        <form th:action="@{/account/profile}" method="post" th:object="${user}">
+                            <div class="row g-3">
+                                <div class="col-md-6"><label class="form-label small fw-bold text-muted">Họ và tên</label><input type="text" th:field="*{fullname}" class="form-control border-success-subtle" required></div>
+                                <div class="col-md-6"><label class="form-label small fw-bold text-muted">Email</label><input type="email" th:field="*{email}" class="form-control border-success-subtle" required></div>
+                                <div class="col-md-12">
+                                    <label class="form-label small fw-bold text-danger">Link ảnh đại diện (Online)</label>
+                                    <input type="text" id="photo-input" th:field="*{photo}" class="form-control border-danger-subtle" placeholder="https://...">
+                                </div>
+                                <input type="hidden" th:field="*{username}">
+                            </div>
+                            <div class="mt-5 d-flex gap-2">
+                                <button class="btn btn-success fw-bold px-5 rounded-pill shadow">LƯU THAY ĐỔI</button>
+                                <a href="/" class="btn btn-outline-secondary px-4 rounded-pill">HỦY</a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+        // Live Preview JS
+        document.getElementById('photo-input').addEventListener('input', function() {
+            document.getElementById('avatar-preview').src = this.value || 'https://cdn-icons-png.flaticon.com/512/3135/3135715.png';
+        });
+    </script>
+</main>
+</body>
+</html>

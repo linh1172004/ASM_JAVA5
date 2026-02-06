@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{layout :: dynamic(~{::main})}">
+<body>
+<main class="container my-5 animate__animated animate__fadeIn">
+
+    <div class="row mb-5" th:if="${item}">
+        <div class="col-md-5">
+            <div class="card border-0 shadow-sm p-3">
+                <img th:src="${item.image}" class="img-fluid rounded"
+                     style="max-height: 400px; object-fit: contain;" />
+            </div>
+        </div>
+
+        <div class="col-md-7">
+            <h2 class="fw-bold text-uppercase" th:text="${item.name}"></h2>
+
+            <div class="text-warning mb-3 fs-5">
+                <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+                <small class="text-muted ms-2 fs-6" th:text="'(Đã bán: 100+)'"></small>
+            </div>
+
+            <h1 class="text-danger fw-bold mb-4">
+                <span th:text="${#numbers.formatDecimal(item.price, 0, 'COMMA', 0, 'POINT')}"></span> ₫
+            </h1>
+
+            <div class="alert alert-success border-success bg-opacity-10">
+                <strong><i class="fa-solid fa-gift me-2"></i>Ưu đãi đặc biệt:</strong>
+                <ul class="mb-0 ps-3 small mt-1">
+                    <li>Giảm ngay 500k khi thanh toán qua thẻ tín dụng.</li>
+                    <li>Tặng gói bảo hành Vip 1 đổi 1 trong 12 tháng.</li>
+                    <li>Hỗ trợ trả góp 0% lãi suất duyệt hồ sơ 5 phút.</li>
+                </ul>
+            </div>
+
+            <div class="d-flex gap-3 mt-4">
+                <a th:href="@{|/cart/add/${item.id}|}" class="btn btn-primary btn-lg px-5 rounded-pill shadow-sm">
+                    <i class="fa-solid fa-cart-plus me-2"></i> THÊM VÀO GIỎ
+                </a>
+                <button class="btn btn-outline-danger btn-lg rounded-circle">
+                    <i class="fa-regular fa-heart"></i>
+                </button>
+            </div>
+
+            <div class="mt-4">
+                <h5 class="fw-bold border-bottom pb-2">Mô tả sản phẩm:</h5>
+                <p class="text-secondary" th:text="${item.description}"></p>
+            </div>
+        </div>
+    </div>
+
+    <div class="mb-5">
+        <h4 class="fw-bold border-bottom pb-2 mb-4 text-uppercase">Sản phẩm tương tự</h4>
+        <div class="row g-3">
+            <div th:each="p, stat : ${items}" th:if="${stat.index < 4}" class="col-6 col-md-3">
+                <div class="card h-100 shadow-sm border-0">
+                    <div class="p-3 text-center" style="height: 180px;">
+                        <a th:href="@{|/product/detail/${p.id}|}">
+                            <img th:src="${p.image}" class="h-100 mw-100">
+                        </a>
+                    </div>
+                    <div class="card-body text-center">
+                        <a th:href="@{|/product/detail/${p.id}|}" class="text-decoration-none text-dark fw-bold d-block text-truncate" th:text="${p.name}"></a>
+                        <div class="text-danger fw-bold mt-1" th:text="${#numbers.formatDecimal(p.price, 0, 'COMMA', 0, 'POINT')} + ' ₫'"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-12">
+            <h4 class="border-bottom pb-2 mb-4 text-uppercase fw-bold">Đánh giá & Nhận xét</h4>
+
+            <div sec:authorize="isAuthenticated()" class="card shadow-sm mb-4 bg-light border-0">
+                <div class="card-body">
+                    <form th:action="@{/review/add}" method="post" class="d-flex gap-2">
+                        <input type="hidden" name="productId" th:value="${item.id}" />
+                        <select name="rating" class="form-select w-auto fw-bold text-warning">
+                            <option value="5">5 Sao (Tuyệt vời)</option>
+                            <option value="4">4 Sao (Tốt)</option>
+                            <option value="3">3 Sao (Tạm ổn)</option>
+                        </select>
+                        <input type="text" name="comment" class="form-control" placeholder="Chia sẻ cảm nhận của bạn về sản phẩm..." required>
+                        <button class="btn btn-primary px-4"><i class="fa-solid fa-paper-plane"></i> Gửi</button>
+                    </form>
+                </div>
+            </div>
+
+            <div sec:authorize="!isAuthenticated()" class="alert alert-warning text-center">
+                <i class="fa-solid fa-lock me-2"></i>Bạn cần <a href="/login" class="fw-bold text-dark">Đăng nhập</a> để viết đánh giá.
+            </div>
+
+            <div class="list-group list-group-flush shadow-sm rounded">
+                <div th:each="review : ${item.reviews}" class="list-group-item p-3">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <strong th:text="${review.account.fullname}" class="text-primary">User Name</strong>
+                            <span class="ms-2 text-warning small">
+                                <i th:each="i : ${#numbers.sequence(1, review.rating)}" class="fa-solid fa-star"></i>
+                            </span>
+                        </div>
+                        <small class="text-muted" th:text="${review.date}"></small>
+                    </div>
+                    <p class="mb-0 mt-1 text-dark" th:text="${review.comment}"></p>
+                </div>
+                <div th:if="${item.reviews == null or item.reviews.empty}" class="text-center p-4 text-muted bg-white">
+                    <img src="https://cdn-icons-png.flaticon.com/512/4076/4076432.png" width="60" class="mb-2 opacity-50">
+                    <p>Chưa có đánh giá nào. Hãy là người đầu tiên!</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</main>
+</body>
+</html>

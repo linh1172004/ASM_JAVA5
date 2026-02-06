@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:fragment="dynamic(view)">
+<head>
+    <meta name="referrer" content="no-referrer" />
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PolyShop - Hệ thống bán lẻ công nghệ chính hãng</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" />
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
+
+    <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
+    <script src="https://code.jquery.com/ui/1.13.2/jquery-ui.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+
+    <style>
+        :root { --primary-color: #00483d; --accent-color: #fd475a; }
+        body { background-color: #f4f6f8; font-family: 'Segoe UI', sans-serif; position: relative; }
+
+        /* === UPGRADE: HEADER === */
+        .top-header { background: var(--primary-color); color: white; font-size: 12px; padding: 6px 0; position: relative; z-index: 20; }
+        .main-header { background: #fff; padding: 12px 0; box-shadow: 0 4px 20px rgba(0,0,0,0.05); position: sticky; top: 0; z-index: 1000; transition: all 0.3s; }
+
+        /* Search Box Mới */
+        .search-box { position: relative; width: 100%; max-width: 500px; }
+        .search-input { border-radius: 50px; padding-left: 20px; border: 1px solid #eee; background: #f8f9fa; height: 42px; width: 100%; outline: none; transition: 0.3s; }
+        .search-input:focus { background: #fff; border-color: var(--primary-color); box-shadow: 0 0 0 4px rgba(0, 72, 61, 0.1); }
+        .search-btn { position: absolute; right: 10px; top: 3px; background: none; border: none; color: #666; height: 36px; width: 36px; cursor: pointer; transition: 0.3s; }
+        .search-btn:hover { color: var(--primary-color); transform: scale(1.1); }
+
+        /* Header Items & Icons */
+        .header-item { display: flex; align-items: center; gap: 8px; color: #333; text-decoration: none; font-size: 13px; font-weight: 600; padding: 6px 12px; border-radius: 50px; transition: 0.2s; }
+        .header-item:hover { background: #f0f8ff; color: var(--primary-color); }
+        .header-icon { font-size: 20px; color: #333; position: relative; display: flex; align-items: center; justify-content: center; width: 35px; height: 35px; background: #f1f1f1; border-radius: 50%; transition: 0.3s; }
+        .header-item:hover .header-icon { background: var(--primary-color); color: #fff; }
+
+        /* Cart Badge (Giữ ID cũ để JS chạy đúng) */
+        .cart-badge { position: absolute; top: -3px; right: -5px; background: var(--accent-color); color: white; font-size: 10px; font-weight: bold; padding: 2px 5px; border-radius: 10px; border: 2px solid #fff; }
+
+        /* === UPGRADE: PRODUCT CARD === */
+        .product-card { background: #fff; border-radius: 12px; overflow: hidden; transition: all 0.3s ease; box-shadow: 0 2px 8px rgba(0,0,0,0.04); height: 100%; position: relative; z-index: 5; border: 1px solid #f0f0f0; }
+        .product-card:hover { transform: translateY(-5px); box-shadow: 0 10px 25px rgba(0,0,0,0.1); border-color: transparent; }
+        .product-img-container { padding: 20px; height: 200px; display: flex; justify-content: center; align-items: center; overflow: hidden; }
+        .product-img { max-height: 100%; max-width: 100%; transition: transform 0.5s ease; cursor: grab; }
+        .product-card:hover .product-img { transform: scale(1.1); }
+        .product-name { font-size: 14px; font-weight: 600; color: #333; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; height: 40px; margin-bottom: 8px; text-decoration: none; transition: 0.2s; }
+        .product-card:hover .product-name { color: var(--primary-color); }
+        .product-price { color: var(--accent-color); font-weight: 700; font-size: 16px; }
+
+        /* Draggable Helper (GIỮ NGUYÊN) */
+        .ui-draggable-dragging { width: 90px !important; height: auto !important; z-index: 999999; border: 2px solid var(--primary-color); border-radius: 10px; background: #fff; box-shadow: 0 15px 40px rgba(0,0,0,0.3); opacity: 0.95; cursor: grabbing; }
+        #cart-area-target { transition: 0.3s; border: 2px solid transparent; border-radius: 50px; }
+        #cart-area-target.hovered { background: #e0f7fa; border-color: var(--primary-color); transform: scale(1.05); }
+
+        /* Chat Widget (GIỮ NGUYÊN) */
+        .chat-widget { position: fixed; bottom: 80px; right: 20px; z-index: 9990; }
+        .chat-btn { width: 60px; height: 60px; border-radius: 50%; background: var(--primary-color); color: white; border: none; font-size: 26px; box-shadow: 0 4px 20px rgba(0,72,61,0.4); transition: 0.3s; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+        .chat-btn:hover { transform: scale(1.1) rotate(10deg); background: #00695c; }
+        .chat-box { display: none; position: absolute; bottom: 75px; right: 0; width: 350px; height: 450px; background: white; border-radius: 16px; box-shadow: 0 15px 50px rgba(0,0,0,0.2); flex-direction: column; overflow: hidden; animation: fadeInUp 0.3s; z-index: 9999; border: 1px solid #eee; }
+
+        /* Sidebar Menu */
+        .sidebar-menu { background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 5px rgba(0,0,0,0.05); height: 100%; position: relative; z-index: 5; border: 1px solid #f0f0f0; }
+        .sidebar-item { padding: 12px 15px; border-bottom: 1px solid #f8f9fa; display: flex; align-items: center; gap: 10px; color: #555; text-decoration: none; font-size: 14px; transition: 0.2s; font-weight: 500; }
+        .sidebar-item:hover { background: #f0f8ff; color: var(--primary-color); padding-left: 20px; font-weight: 600; }
+        .sidebar-item i { width: 20px; text-align: center; }
+
+        /* === CSS PHÁO HOA (GIỮ NGUYÊN) === */
+        #fireworks-canvas {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 99999; pointer-events: none; display: block;
+        }
+
+        /* Footer Mới */
+        footer { background: #fff; border-top: 3px solid var(--primary-color); margin-top: 40px; padding: 40px 0 20px; }
+    </style>
+</head>
+<body>
+
+<canvas id="fireworks-canvas"></canvas>
+
+<div class="top-header text-center">
+    <span><i class="fa-solid fa-gift me-1 text-warning"></i> Cam kết chính hãng 100% - Bảo hành 12 tháng - Lỗi 1 đổi 1 trong 30 ngày</span>
+</div>
+
+<div class="main-header">
+    <div class="container">
+        <div class="d-flex align-items-center justify-content-between gap-3">
+
+            <a href="/" class="text-decoration-none d-flex align-items-center gap-2">
+                <div class="position-relative d-flex align-items-center justify-content-center shadow-sm rounded-3"
+                     style="width: 45px; height: 45px; background: linear-gradient(135deg, #00483d, #00cba9); color: white; font-size: 22px;">
+                    <i class="fa-solid fa-bag-shopping"></i>
+                    <i class="fa-solid fa-bolt position-absolute" style="font-size: 14px; bottom: 5px; right: 4px; color: #ffeb3b; filter: drop-shadow(0 0 2px rgba(0,0,0,0.5));"></i>
+                </div>
+                <div class="d-flex flex-column justify-content-center" style="line-height: 1;">
+                    <span class="fw-bold text-dark text-uppercase" style="font-size: 22px; letter-spacing: 0.5px;">POLY<span style="color: #00483d;">SHOP</span></span>
+                    <small class="text-secondary" style="font-size: 10px; font-weight: 700; letter-spacing: 1px;">CÔNG NGHỆ ĐỈNH CAO</small>
+                </div>
+            </a>
+
+            <div class="search-box d-none d-md-block flex-grow-1 mx-4">
+                <form action="/product/search" method="get">
+                    <input type="text" name="keywords" class="search-input"
+                           placeholder="Bạn đang tìm gì? (iPhone 15, Laptop Gaming...)"
+                           th:value="${keywords}" />
+                    <button type="submit" class="search-btn"><i class="fa-solid fa-magnifying-glass"></i></button>
+                </form>
+            </div>
+
+            <div class="d-flex gap-2">
+                <a th:href="@{/order/list}" class="header-item d-none d-lg-flex">
+                    <div class="header-icon"><i class="fa-solid fa-truck-fast"></i></div>
+                    <div class="d-flex flex-column" style="line-height: 1.2;">
+                        <small style="font-size: 10px; color: #888;">Tra cứu</small>
+                        <span style="font-size: 12px;">Đơn hàng</span>
+                    </div>
+                </a>
+
+                <a href="/cart/view" id="cart-area-target" class="header-item">
+                    <div class="header-icon">
+                        <i class="fa-solid fa-cart-shopping"></i>
+                        <span id="cart-count" class="cart-badge" th:text="${cartCount != null ? cartCount : 0}">0</span>
+                    </div>
+                    <div class="d-none d-sm-block d-flex flex-column" style="line-height: 1.2;">
+                        <small style="font-size: 10px; color: #888;">Giỏ hàng</small>
+                        <span style="font-size: 12px;">Của bạn</span>
+                    </div>
+                </a>
+
+                <div sec:authorize="!isAuthenticated()">
+                    <a href="/login" class="header-item">
+                        <div class="header-icon"><i class="fa-regular fa-circle-user"></i></div>
+                        <div class="d-none d-sm-block d-flex flex-column" style="line-height: 1.2;">
+                            <small style="font-size: 10px; color: #888;">Tài khoản</small>
+                            <span style="font-size: 12px;">Đăng nhập</span>
+                        </div>
+                    </a>
+                </div>
+
+                <div sec:authorize="isAuthenticated()">
+                    <div class="dropdown">
+                        <a href="#" class="header-item" data-bs-toggle="dropdown">
+                            <div class="header-icon" style="overflow: hidden;">
+                                <img th:if="${myUser != null && myUser.photo != null && myUser.photo != ''}"
+                                     th:src="${myUser.photo}"
+                                     style="width: 100%; height: 100%; object-fit: cover;">
+                                <i th:unless="${myUser != null && myUser.photo != null && myUser.photo != ''}"
+                                   class="fa-solid fa-user-check"></i>
+                            </div>
+                            <div class="d-none d-sm-block d-flex flex-column" style="line-height: 1.2;">
+                                <small style="font-size: 10px; color: #888;">Xin chào</small>
+                                <span style="font-size: 12px; max-width: 80px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"
+                                      th:text="${myUser != null ? myUser.fullname : #authentication.name}">User</span>
+                            </div>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end shadow border-0 mt-2 p-2 rounded-3 animate__animated animate__fadeIn">
+                            <li sec:authorize="hasRole('ADMIN')"><a class="dropdown-item fw-bold text-danger rounded-2" href="/admin"><i class="fa-solid fa-shield-halved me-2"></i>Trang Quản trị</a></li>
+                            <li><a class="dropdown-item rounded-2" href="/account/profile"><i class="fa-solid fa-user-gear me-2"></i>Thông tin tài khoản</a></li>
+                            <li><a class="dropdown-item rounded-2" href="/order/list"><i class="fa-solid fa-clock-rotate-left me-2"></i>Lịch sử mua hàng</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item text-danger rounded-2" href="/logout"><i class="fa-solid fa-right-from-bracket me-2"></i>Đăng xuất</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div th:replace="${view}"></div>
+
+<div class="chat-widget">
+    <button class="chat-btn" id="toggleChatBtn"><i class="fa-brands fa-rocketchat"></i></button>
+    <div class="chat-box" id="chatBox">
+        <div class="chat-header p-3 text-white d-flex justify-content-between align-items-center" style="background: #00483d;">
+            <span class="fw-bold"><i class="fa-solid fa-robot me-2"></i>Trợ lý Poly AI</span>
+            <span id="closeChatBtn" style="cursor:pointer; font-size: 20px;">&times;</span>
+        </div>
+        <div class="chat-body p-3 bg-light" style="height: 340px; overflow-y: auto;">
+            <div class="d-flex gap-2 mb-3">
+                <img src="https://cdn-icons-png.flaticon.com/512/4712/4712027.png" width="30" height="30">
+                <div class="bg-white p-2 rounded shadow-sm" style="max-width: 80%; font-size: 14px;">
+                    Xin chào! Tôi là AI hỗ trợ. Bạn cần tìm sản phẩm gì?
+                </div>
+            </div>
+        </div>
+        <div class="chat-input p-2 border-top bg-white d-flex">
+            <input type="text" class="form-control border-0" placeholder="Nhập tin nhắn..." style="box-shadow: none;">
+            <button class="btn text-primary"><i class="fa-solid fa-paper-plane"></i></button>
+        </div>
+    </div>
+</div>
+
+<footer class="bg-white border-top">
+    <div class="container py-4">
+        <div class="row g-4">
+            <div class="col-md-4">
+                <h5 class="fw-bold text-uppercase mb-3" style="color: #00483d;">PolyShop Vietnam</h5>
+                <p class="text-muted small lh-lg">Hệ thống bán lẻ thiết bị công nghệ chính hãng hàng đầu Việt Nam. Chất lượng đảm bảo, giá cả cạnh tranh, hậu mãi chu đáo.</p>
+                <div class="d-flex gap-2 mt-3">
+                    <a href="#" class="btn btn-light rounded-circle shadow-sm text-primary"><i class="fa-brands fa-facebook-f"></i></a>
+                    <a href="#" class="btn btn-light rounded-circle shadow-sm text-danger"><i class="fa-brands fa-youtube"></i></a>
+                    <a href="#" class="btn btn-light rounded-circle shadow-sm text-dark"><i class="fa-brands fa-tiktok"></i></a>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <h6 class="fw-bold mb-3">Thông tin</h6>
+                <ul class="list-unstyled text-muted small lh-lg">
+                    <li><a href="#" class="text-decoration-none text-muted">Về chúng tôi</a></li>
+                    <li><a href="#" class="text-decoration-none text-muted">Hệ thống cửa hàng</a></li>
+                    <li><a href="#" class="text-decoration-none text-muted">Tuyển dụng</a></li>
+                </ul>
+            </div>
+            <div class="col-md-2">
+                <h6 class="fw-bold mb-3">Chính sách</h6>
+                <ul class="list-unstyled text-muted small lh-lg">
+                    <li><a href="#" class="text-decoration-none text-muted">Bảo hành</a></li>
+                    <li><a href="#" class="text-decoration-none text-muted">Đổi trả</a></li>
+                    <li><a href="#" class="text-decoration-none text-muted">Giao hàng</a></li>
+                </ul>
+            </div>
+            <div class="col-md-4">
+                <h6 class="fw-bold mb-3">Thanh toán & Hỗ trợ</h6>
+                <div class="fs-2 text-secondary mb-3">
+                    <i class="fa-brands fa-cc-visa me-2"></i>
+                    <i class="fa-brands fa-cc-mastercard me-2"></i>
+                    <i class="fa-solid fa-wallet"></i>
+                </div>
+                <p class="small mb-1">Mua hàng: <strong class="text-danger">1800.2097</strong> (8:00 - 22:00)</p>
+                <p class="small">Khiếu nại: <strong class="text-danger">1800.2063</strong> (8:00 - 21:30)</p>
+            </div>
+        </div>
+    </div>
+    <div class="bg-light py-2 text-center small text-muted">
+        &copy; 2026 PolyShop Project. Designed by You.
+    </div>
+</footer>
+
+<script th:inline="javascript">
+    $(document).ready(function() {
+        // --- 1. KÉO THẢ GIỎ HÀNG (GIỮ NGUYÊN LOGIC CŨ) ---
+        $("#toggleChatBtn").click(function() { $("#chatBox").toggle(); });
+        $("#closeChatBtn").click(function() { $("#chatBox").hide(); });
+
+        var isLoggedIn = [[${#authorization.expression('isAuthenticated()')}]];
+
+        $(".product-img").draggable({
+            revert: "invalid", helper: "clone", opacity: 0.9, appendTo: "body", zIndex: 999999, cursor: "grabbing"
+        });
+
+        $("#cart-area-target").droppable({
+            accept: ".product-img", hoverClass: "hovered", tolerance: "touch",
+            drop: function(event, ui) {
+                if (!isLoggedIn) {
+                    Swal.fire({ icon: 'warning', title: 'Vui lòng đăng nhập', text: 'Bạn cần đăng nhập để thêm vào giỏ hàng!', showConfirmButton: false, timer: 1500 });
+                    setTimeout(() => window.location.href = "/login", 1500); return;
+                }
+                let id = ui.draggable.attr("data-id");
+                let name = ui.draggable.attr("data-name");
+                if(!id) return;
+                $.ajax({
+                    url: '/api/cart/add/' + id,
+                    success: function(n) {
+                        $("#cart-count").text(n);
+                        // Animation nhỏ khi thả thành công
+                        $("#cart-area-target").addClass("animate__animated animate__rubberBand");
+                        setTimeout(() => $("#cart-area-target").removeClass("animate__animated animate__rubberBand"), 1000);
+
+                        const Toast = Swal.mixin({
+                          toast: true, position: 'top-end', showConfirmButton: false, timer: 3000, timerProgressBar: true
+                        });
+                        Toast.fire({ icon: 'success', title: 'Đã thêm vào giỏ: ' + name });
+                    },
+                    error: function() { Swal.fire({ icon: 'error', title: 'Lỗi', text: 'Có thể hết hàng hoặc lỗi server!' }); }
+                });
+            }
+        });
+
+        /* =================================================================
+           2. ENGINE PHÁO HOA NGHỆ THUẬT (GIỮ NGUYÊN 100%)
+           ================================================================= */
+        const canvas = document.getElementById("fireworks-canvas");
+        const ctx = canvas.getContext("2d");
+        const dpr = window.devicePixelRatio || 1;
+        let cw, ch;
+
+        function resizeCanvas() {
+            cw = window.innerWidth;
+            ch = window.innerHeight;
+            canvas.width = cw * dpr;
+            canvas.height = ch * dpr;
+            canvas.style.width = cw + 'px';
+            canvas.style.height = ch + 'px';
+            ctx.scale(dpr, dpr);
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        let fireworks = [];
+        let particles = [];
+        let timer = 0;
+        const waveColors = ['#E53935', '#43A047', '#1E88E5', '#FDD835', '#8E24AA', '#00ACC1'];
+        let waveIndex = 0;
+
+        function random(min, max) { return Math.random() * (max - min) + min; }
+        function dist(x1, y1, x2, y2) { return Math.sqrt(Math.pow(x2 - x1, 2) + Math.pow(y2 - y1, 2)); }
+
+        class Firework {
+            constructor(sx, sy, tx, ty, color, type) {
+                this.x = sx; this.y = sy;
+                this.sx = sx; this.sy = sy;
+                this.tx = tx; this.ty = ty;
+                this.distTarget = dist(sx, sy, tx, ty);
+                this.angle = Math.atan2(ty - sy, tx - sx);
+                this.speed = 2;
+                this.accel = 1.02;
+                this.color = color;
+                this.type = type;
+            }
+            update(i) {
+                this.speed *= this.accel;
+                let vx = Math.cos(this.angle) * this.speed;
+                let vy = Math.sin(this.angle) * this.speed;
+                let d = dist(this.sx, this.sy, this.x + vx, this.y + vy);
+                if (d >= this.distTarget) {
+                    explode(this.tx, this.ty, this.color, this.type);
+                    fireworks.splice(i, 1);
+                } else {
+                    this.x += vx; this.y += vy;
+                }
+            }
+            draw() {
+                ctx.beginPath();
+                let size = (this.type === 'big') ? 5 : 3;
+                ctx.arc(this.x, this.y, size, 0, Math.PI*2);
+                ctx.fillStyle = this.color;
+                ctx.fill();
+            }
+        }
+
+        class Particle {
+            constructor(x, y, color, type) {
+                this.x = x; this.y = y;
+                this.prevX = x; this.prevY = y;
+                this.angle = random(0, Math.PI * 2);
+                if (type === 'big') {
+                    this.speed = random(4, 10);
+                    this.friction = 0.96;
+                    this.size = random(3, 5);
+                    this.decay = random(0.003, 0.008);
+                } else {
+                    this.speed = random(1, 5);
+                    this.friction = 0.94;
+                    this.size = random(1.5, 3);
+                    this.decay = random(0.01, 0.02);
+                }
+                this.gravity = 0.25;
+                this.color = color;
+                this.alpha = 1;
+            }
+            update(i) {
+                this.prevX = this.x; this.prevY = this.y;
+                this.speed *= this.friction;
+                this.x += Math.cos(this.angle) * this.speed;
+                this.y += Math.sin(this.angle) * this.speed + this.gravity;
+                this.alpha -= this.decay;
+                if (this.alpha <= 0) particles.splice(i, 1);
+            }
+            draw() {
+                ctx.save();
+                ctx.globalAlpha = this.alpha;
+                ctx.strokeStyle = this.color;
+                ctx.lineWidth = this.size;
+                ctx.lineCap = "round";
+                ctx.beginPath();
+                ctx.moveTo(this.prevX, this.prevY);
+                ctx.lineTo(this.x, this.y);
+                ctx.stroke();
+                ctx.restore();
+            }
+        }
+
+        function explode(x, y, color, type) {
+            let count = (type === 'big') ? 150 : 60;
+            while(count--) {
+                particles.push(new Particle(x, y, color, type));
+            }
+        }
+
+        function loop() {
+            requestAnimationFrame(loop);
+            ctx.clearRect(0, 0, cw, ch);
+            let i = fireworks.length; while(i--) { fireworks[i].draw(); fireworks[i].update(i); }
+            let j = particles.length; while(j--) { particles[j].draw(); particles[j].update(j); }
+            timer++;
+            if(timer % 150 === 0) {
+                 let leftColor = waveColors[Math.floor(random(0, waveColors.length))];
+                 let rightColor = waveColors[Math.floor(random(0, waveColors.length))];
+                 fireworks.push(new Firework(80, ch, 80, ch*0.2, leftColor, 'big'));
+                 fireworks.push(new Firework(cw-80, ch, cw-80, ch*0.2, rightColor, 'big'));
+            }
+            if (timer % 500 === 0) {
+                let waveColor = waveColors[waveIndex % waveColors.length];
+                waveIndex++;
+                for(let k=0; k<12; k++) {
+                    setTimeout(() => {
+                        let x = cw * (0.15 + k*0.063);
+                        let y = random(ch*0.3, ch*0.5);
+                        fireworks.push(new Firework(x, ch, x, y, waveColor, 'normal'));
+                    }, k * 100);
+                }
+            }
+        }
+        loop();
+    });
+</script>
+</body>
+</html>

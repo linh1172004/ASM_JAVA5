@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: dynamic(~{::main})}">
+<body>
+<main class="container my-5">
+
+    <div class="card shadow-sm border-0 rounded-4 overflow-hidden">
+        <div class="card-header text-white py-3 d-flex justify-content-between align-items-center" style="background: #00483d;">
+            <h5 class="m-0 fw-bold"><i class="fa-solid fa-file-invoice me-2 text-warning"></i>CHI TIẾT ĐƠN HÀNG #[[${order.id}]]</h5>
+            <span class="badge bg-warning text-dark px-3 py-2 fw-bold">[[${order.status}]]</span>
+        </div>
+
+        <div class="card-body p-4">
+            <div class="row mb-4 border-bottom pb-4">
+                <div class="col-md-6 border-end">
+                    <h6 class="fw-bold text-uppercase text-primary mb-3"><i class="fa-solid fa-truck me-2"></i>Thông tin nhận hàng</h6>
+                    <p class="mb-1"><strong>Người nhận:</strong> [[${order.account.fullname}]]</p>
+                    <p class="mb-1"><strong>Địa chỉ:</strong> [[${order.address}]]</p>
+                    <p class="mb-0"><strong>Ngày đặt:</strong> [[${#dates.format(order.createDate, 'dd/MM/yyyy HH:mm')}]]</p>
+                </div>
+                <div class="col-md-6 ps-md-4">
+                    <h6 class="fw-bold text-uppercase text-success mb-3"><i class="fa-solid fa-comment-dots me-2"></i>Ghi chú khách hàng</h6>
+                    <div class="p-3 bg-light rounded-3 text-muted fst-italic">
+                        [[${order.note != null && order.note != '' ? order.note : 'Không có ghi chú cho đơn hàng này.'}]]
+                    </div>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="bg-light text-secondary">
+                    <tr>
+                        <th width="5%" class="text-center">STT</th>
+                        <th>Sản phẩm</th>
+                        <th width="15%" class="text-end">Đơn giá</th>
+                        <th width="10%" class="text-center">SL</th>
+                        <th width="15%" class="text-end">Thành tiền</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="d, i : ${order.orderDetails}">
+                        <td class="text-center text-muted">[[${i.index + 1}]]</td>
+                        <td>
+                            <div class="d-flex align-items-center gap-3">
+                                <img th:src="${d.product.image}" width="60" height="60" class="border rounded p-1 bg-white object-fit-contain shadow-sm">
+                                <div>
+                                    <a th:href="@{|/product/detail/${d.product.id}|}" class="text-decoration-none fw-bold text-dark d-block">
+                                        [[${d.product.name}]]
+                                    </a>
+                                    <div th:if="${d.color}" class="mt-1">
+                                        <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle" style="font-size: 11px;">
+                                            MÀU SẮC: [[${d.color}]]
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="text-end fw-bold">[[${#numbers.formatDecimal(d.price, 0, 'COMMA', 0, 'POINT')}]] ₫</td>
+                        <td class="text-center">x[[${d.quantity}]]</td>
+                        <td class="text-end fw-bold text-danger">
+                            [[${#numbers.formatDecimal(d.price * d.quantity, 0, 'COMMA', 0, 'POINT')}]] ₫
+                        </td>
+                    </tr>
+                    </tbody>
+                    <tfoot>
+                    <tr class="table-light">
+                        <td colspan="4" class="text-end fw-bold text-uppercase py-3">Tổng giá trị đơn hàng:</td>
+                        <td class="text-end fw-bold text-danger fs-4 py-3">
+                            [[${#numbers.formatDecimal(#aggregates.sum(order.orderDetails.![price * quantity]), 0, 'COMMA', 0, 'POINT')}]] ₫
+                        </td>
+                    </tr>
+                    </tfoot>
+                </table>
+            </div>
+
+            <div class="mt-4 d-flex justify-content-between">
+                <a href="/order/list" class="btn btn-outline-secondary rounded-pill px-4">
+                    <i class="fa-solid fa-arrow-left me-2"></i>Quay lại lịch sử
+                </a>
+                <a href="/" class="btn btn-primary px-4 fw-bold rounded-pill shadow-sm" style="background: #00483d; border: none;">
+                    TIẾP TỤC MUA SẮM <i class="fa-solid fa-cart-shopping ms-2"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

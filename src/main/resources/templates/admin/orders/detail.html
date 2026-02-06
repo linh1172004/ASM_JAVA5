@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Chi tiết đơn hàng - PolyShop</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        :root { --primary: #00483d; }
+        body { background-color: #f1f5f9; font-family: 'Segoe UI', sans-serif; }
+        .card-info { border: none; border-radius: 20px; box-shadow: 0 4px 20px rgba(0,0,0,0.02); }
+        .header-box { background: #fff; border-radius: 20px; padding: 20px; margin-bottom: 25px; border: 1px solid #e2e8f0; }
+        .product-img { width: 60px; height: 60px; object-fit: contain; border-radius: 12px; background: #f8fafc; }
+        .step-btn { border-radius: 12px; font-weight: 800; padding: 12px; text-transform: uppercase; transition: 0.3s; }
+    </style>
+</head>
+<body>
+<div class="container py-5">
+    <div class="header-box d-flex justify-content-between align-items-center shadow-sm">
+        <div>
+            <h4 class="fw-bold m-0 text-dark text-uppercase">Đơn hàng #[[${order.id}]]</h4>
+            <small class="text-muted">Ngày tạo: [[${#dates.format(order.createDate, 'dd/MM/yyyy HH:mm')}]]</small>
+        </div>
+        <span class="badge rounded-pill px-4 py-2 fs-6"
+              th:classappend="${order.status == 'Đã hủy' ? 'bg-danger' : (order.status == 'Đã giao' ? 'bg-success' : 'bg-warning text-dark')}"
+              th:text="${order.status}"></span>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="card card-info p-4 mb-4 bg-white">
+                <h6 class="fw-bold mb-4 text-primary"><i class="fa-solid fa-user-tag me-2"></i>KHÁCH HÀNG</h6>
+                <div class="mb-3">
+                    <label class="small text-muted d-block">Họ và tên</label>
+                    <span class="fw-bold">[[${order.account.fullname}]]</span>
+                </div>
+                <div class="mb-3">
+                    <label class="small text-muted d-block">Số điện thoại</label>
+                    <span class="fw-bold">[[${order.phone}]]</span>
+                </div>
+                <div class="mb-3">
+                    <label class="small text-muted d-block">Địa chỉ giao hàng</label>
+                    <span class="fw-bold">[[${order.address}]]</span>
+                </div>
+                <div class="p-3 rounded-3 bg-light border-start border-4 border-warning mt-4">
+                    <small class="fw-bold d-block mb-1 text-warning text-uppercase">Ghi chú từ khách:</small>
+                    <p class="m-0 small italic">[[${order.note != null && order.note != '' ? order.note : 'Không có ghi chú'}]]</p>
+                </div>
+            </div>
+
+            <div class="card card-info p-4 bg-white" th:if="${order.status != 'Đã giao' and order.status != 'Đã hủy'}">
+                <h6 class="fw-bold mb-4 text-dark"><i class="fa-solid fa-sliders me-2"></i>TRẠNG THÁI XỬ LÝ</h6>
+                <div class="d-grid gap-3">
+                    <a th:if="${order.status == 'Chờ xác nhận'}"
+                       th:href="@{|/admin/orders/update-status/${order.id}?status=Đang giao|}"
+                       class="btn btn-primary step-btn shadow-sm"><i class="fa-solid fa-truck-fast me-2"></i>Xác nhận & Giao hàng</a>
+
+                    <a th:if="${order.status == 'Đang giao'}"
+                       th:href="@{|/admin/orders/update-status/${order.id}?status=Đã giao|}"
+                       class="btn btn-success step-btn shadow-sm"><i class="fa-solid fa-check-double me-2"></i>Hoàn thành đơn</a>
+
+                    <button onclick="cancelOrder()" class="btn btn-outline-danger step-btn"><i class="fa-solid fa-ban me-2"></i>Hủy đơn hàng</button>
+                </div>
+            </div>
+            <a href="/admin/orders" class="btn btn-link w-100 text-secondary text-decoration-none mt-3"><i class="fa-solid fa-arrow-left"></i> Quay lại danh sách</a>
+        </div>
+
+        <div class="col-md-8">
+            <div class="card card-info bg-white overflow-hidden">
+                <div class="card-header bg-white py-3 border-0">
+                    <h6 class="fw-bold m-0"><i class="fa-solid fa-box me-2 text-primary"></i>SẢN PHẨM TRONG ĐƠN</h6>
+                </div>
+                <div class="card-body p-0">
+                    <table class="table align-middle mb-0">
+                        <thead class="table-light">
+                        <tr>
+                            <th class="ps-4">Sản phẩm</th>
+                            <th>Giá</th>
+                            <th class="text-center">SL</th>
+                            <th class="text-end pe-4">Thành tiền</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="d : ${order.orderDetails}">
+                            <td class="ps-4">
+                                <div class="d-flex align-items-center gap-3">
+                                    <img th:src="${d.product.image}" class="product-img border">
+                                    <span class="fw-bold small" th:text="${d.product.name}"></span>
+                                </div>
+                            </td>
+                            <td th:text="${#numbers.formatDecimal(d.price, 0, 'COMMA', 0, 'POINT')} + ' ₫'"></td>
+                            <td class="text-center fw-bold">x[[${d.quantity}]]</td>
+                            <td class="text-end pe-4 fw-bold text-danger"
+                                th:text="${#numbers.formatDecimal(d.price * d.quantity, 0, 'COMMA', 0, 'POINT')} + ' ₫'"></td>
+                        </tr>
+                        </tbody>
+                        <tfoot class="table-light">
+                        <tr>
+                            <td colspan="3" class="ps-4 fw-bold py-3">TỔNG CỘNG THANH TOÁN:</td>
+                            <td class="text-end pe-4 fw-bold text-danger fs-5 py-3"
+                                th:text="${#numbers.formatDecimal(#aggregates.sum(order.orderDetails.![price * quantity]), 0, 'COMMA', 0, 'POINT')} + ' ₫'"></td>
+                        </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script th:inline="javascript">
+    function cancelOrder() {
+        let id = [[${order.id}]];
+        Swal.fire({
+            title: 'Hủy đơn hàng?',
+            text: "Nhập lý do hủy (khách sẽ nhận được email):",
+            input: 'text',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#d33',
+            confirmButtonText: 'Xác nhận hủy',
+            inputValidator: (value) => { if (!value) return 'Bạn phải nhập lý do!' }
+        }).then((result) => {
+            if (result.isConfirmed) {
+                window.location.href = `/admin/orders/update-status/${id}?status=Đã hủy&reason=${encodeURIComponent(result.value)}`;
+            }
+        })
+    }
+</script>
+</body>
+</html>
